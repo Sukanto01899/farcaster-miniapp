@@ -1,35 +1,35 @@
-import App from '@/components/pages/app'
-import { APP_URL } from '@/lib/constants'
-import type { Metadata } from 'next'
+import App from "@/components/pages/app";
+import { APP_URL } from "@/lib/constants";
+import type { Metadata } from "next";
 
 const frame = {
-  version: 'next',
+  version: "next",
   imageUrl: `${APP_URL}/images/feed.png`,
   button: {
-    title: 'Launch Template',
+    title: "Play",
     action: {
-      type: 'launch_frame',
-      name: 'Monad Farcaster MiniApp Template',
+      type: "launch_frame",
+      name: "MonadJam Game",
       url: APP_URL,
-      splashImageUrl: `${APP_URL}/images/splash.png`,
-      splashBackgroundColor: '#f7f7f7',
+      splashImageUrl: `${APP_URL}/images/splash2.png`,
+      splashBackgroundColor: "#f7f7f7",
     },
   },
-}
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Monad Farcaster MiniApp Template',
+    title: "MonadJam MiniGame",
     openGraph: {
-      title: 'Monad Farcaster MiniApp Template',
-      description: 'A template for building mini-apps on Farcaster and Monad',
+      title: "MonadJam Farcaster MiniGame",
+      description: "A monad ecosystem mini game for fun and earn!",
     },
     other: {
-      'fc:frame': JSON.stringify(frame),
+      "fc:frame": JSON.stringify(frame),
     },
-  }
+  };
 }
 
 export default function Home() {
-  return <App />
+  return <App />;
 }

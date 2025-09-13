@@ -1,49 +1,54 @@
-import type { Context } from '@farcaster/miniapp-sdk'
-import sdk from '@farcaster/miniapp-sdk'
-import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, createContext, useContext } from 'react'
+import type { Context } from "@farcaster/miniapp-sdk";
+import sdk from "@farcaster/miniapp-sdk";
+import { useQuery } from "@tanstack/react-query";
+import { type ReactNode, createContext, useContext, useState } from "react";
+
+export type RouteUnion = "spin" | "quiz" | "leaderboard" | "profile";
 
 interface FrameContextValue {
-  context: Context.MiniAppContext | undefined
-  isLoading: boolean
-  isSDKLoaded: boolean
-  isEthProviderAvailable: boolean
-  actions: typeof sdk.actions | undefined
-  haptics: typeof sdk.haptics | undefined
+  context: Context.MiniAppContext | undefined;
+  isLoading: boolean;
+  isSDKLoaded: boolean;
+  isEthProviderAvailable: boolean;
+  actions: typeof sdk.actions | undefined;
+  haptics: typeof sdk.haptics | undefined;
+  route: RouteUnion;
+  setRoute: (page: RouteUnion) => void;
 }
 
 const FrameProviderContext = createContext<FrameContextValue | undefined>(
-  undefined,
-)
+  undefined
+);
 
 export function useFrame() {
-  const context = useContext(FrameProviderContext)
+  const context = useContext(FrameProviderContext);
   if (context === undefined) {
-    throw new Error('useFrame must be used within a FrameProvider')
+    throw new Error("useFrame must be used within a FrameProvider");
   }
-  return context
+  return context;
 }
 
 interface FrameProviderProps {
-  children: ReactNode
+  children: ReactNode;
 }
 
 export function FrameProvider({ children }: FrameProviderProps) {
+  const [route, setRoute] = useState<RouteUnion>("spin");
   const farcasterContextQuery = useQuery({
-    queryKey: ['farcaster-context'],
+    queryKey: ["farcaster-context"],
     queryFn: async () => {
-      const context = await sdk.context
+      const context = await sdk.context;
       try {
-        await sdk.actions.ready()
-        return { context, isReady: true }
+        await sdk.actions.ready();
+        return { context, isReady: true };
       } catch (err) {
-        console.error('SDK initialization error:', err)
+        console.error("SDK initialization error:", err);
       }
-      return { context, isReady: false }
+      return { context, isReady: false };
     },
-  })
+  });
 
-  const isReady = farcasterContextQuery.data?.isReady ?? false
+  const isReady = farcasterContextQuery.data?.isReady ?? false;
 
   return (
     <FrameProviderContext.Provider
@@ -54,9 +59,11 @@ export function FrameProvider({ children }: FrameProviderProps) {
         isLoading: farcasterContextQuery.isPending,
         isSDKLoaded: isReady && Boolean(farcasterContextQuery.data?.context),
         isEthProviderAvailable: Boolean(sdk.wallet.ethProvider),
+        route,
+        setRoute,
       }}
     >
       {children}
     </FrameProviderContext.Provider>
-  )
+  );
 }
